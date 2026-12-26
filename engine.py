@@ -4,15 +4,23 @@ from zoneinfo import ZoneInfo
 
 
 def instants(values, zone):
+    if not isinstance(values, list):
+        raise ValueError("timestamps must be supplied as an array")
     counts = Counter()
     for raw in values:
+        if not isinstance(raw, str):
+            raise ValueError("each timestamp must be a string")
         local = datetime.fromisoformat(raw)
         if local.utcoffset() is None:
             raise ValueError("explicit UTC offsets are required")
-        in_zone = local.astimezone(zone)
+        try:
+            utc = local.astimezone(timezone.utc)
+            in_zone = utc.astimezone(zone)
+        except OverflowError as exc:
+            raise ValueError("instant falls outside the supported date range") from exc
         if local.utcoffset() != in_zone.utcoffset():
             raise ValueError("timestamp offset disagrees with the declared time zone")
-        counts[local.astimezone(timezone.utc).isoformat()] += 1
+        counts[utc.isoformat()] += 1
     return counts
 
 
