@@ -10,4 +10,6 @@ Run `python3 check.py <fixture.json>` from the repository or pass the absolute p
 
 The output contains a `findings` array. The negative fixture demonstrates `duplicate_execution`.
 
+Supply `expected` and `observed` as arrays of offset-bearing timestamp strings. Each instant must fit the datetime range in UTC and the declared zone. The two offsets in a daylight-saving fold represent distinct instants. A local time in a gap is invalid.
+
 Run `python3 scripts/benchmark.py` for 100 measured evaluator invocations against the checked-in negative fixture after one warm-up. Results are machine-specific. See R12 before comparing performance across systems.
