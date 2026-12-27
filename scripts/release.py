@@ -1,4 +1,5 @@
 import hashlib
+import tarfile
 import json
 import os
 import re
@@ -24,9 +25,18 @@ def main():
         "version": tag[1:],
         "licenses": [{"license": {"id": "MIT"}}],
     }
+    with tarfile.open(archive, "r:gz") as source:
+        snapshot = source.extractfile(f"{name}-{tag}/data/zones.json").read()
+    zone_data = {
+        "type": "file", "bom-ref": "pinned-tzdb", "name": "data/zones.json",
+        "version": json.loads(snapshot)["version"],
+        "hashes": [{"alg": "SHA-256", "content": hashlib.sha256(snapshot).hexdigest()}],
+        "licenses": [{"license": {"name": "Public domain"}}],
+    }
     bom = {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
-           "metadata": {"component": component}, "components": [],
-           "dependencies": [{"ref": name, "dependsOn": []}]}
+           "metadata": {"component": component}, "components": [zone_data],
+           "dependencies": [{"ref": name, "dependsOn": ["pinned-tzdb"]},
+                            {"ref": "pinned-tzdb", "dependsOn": []}]}
     sbom = target / "sbom.cdx.json"
     sbom.write_text(json.dumps(bom, indent=2) + "\n", encoding="utf-8")
     with (target / "SHA256SUMS").open("w", encoding="ascii") as checksums:

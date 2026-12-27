@@ -16,7 +16,7 @@ The proof of concept uses Python's standard library and runs locally on syntheti
 | R04 | Product specification | Draft | Define the MVP input, output, acceptance fixtures, compatibility and exit behavior. |
 | R05 | Architecture | Draft | Review trust boundaries, isolation and failure behavior. Record decisions as ADRs. |
 | R06 | Proof of concept | Implemented | Run the local CLI against passing, failing and invalid fixtures. |
-| R07 | Core engine | Planned | Specify policies for DST gaps and folds, pin TZDB data in reproducible builds, and run shared cross-language vectors against injected clocks. |
+| R07 | Core engine | Partial | [Version 1](docs/cli.md) resolves explicit schedules using five pinned zones and an injected UTC clock. Python and Go check nine shared vectors. Broader zone coverage and independent acceptance remain open. |
 | R08 | CLI / API | Partial | Version the fixture and output contracts. Add upgrade and invalid-input coverage. |
 | R09 | Web workspace | Planned | Ship a local UI only if pilot feedback shows that it improves the evidence triage workflow. |
 | R10 | Integrations | Planned | Add a local adapter around one reference tool with reproducible fixtures and no mandatory paid credentials. |

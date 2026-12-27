@@ -16,6 +16,11 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
+      - name: Check the same clock vectors independently in Go
+        env:
+          GOTOOLCHAIN: local
+          GOPROXY: "off"
+        run: go run tests/vectors.go
       - run: git show --format= --check HEAD
   supply-chain:
     name: Dependency and secret checks
