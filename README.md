@@ -17,11 +17,12 @@ Install your operating system's IANA time-zone data package if Europe/Amsterdam 
 git clone https://github.com/Parsa-Emami/chrono-invariant.git
 cd chrono-invariant
 python3 check.py examples/pass.json
+python3 check.py examples/schedule.json
 python3 check.py examples/finding.json
 python3 -m unittest discover -s tests -v
 ```
 
-The second command deliberately exits with status 1 and reports `duplicate_execution`.
+The finding example deliberately exits with status 1 and reports `duplicate_execution`.
 
 - [CLI contract and examples](docs/cli.md)
 - [Architecture](docs/architecture.md) and [threat model](docs/threat-model.md)

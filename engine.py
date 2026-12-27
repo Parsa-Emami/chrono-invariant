@@ -2,8 +2,10 @@ from collections import Counter
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
+from schedule import due
 
-def instants(values, zone):
+
+def instants(values, zone, through=None):
     if not isinstance(values, list):
         raise ValueError("timestamps must be supplied as an array")
     counts = Counter()
@@ -20,14 +22,19 @@ def instants(values, zone):
             raise ValueError("instant falls outside the supported date range") from exc
         if local.utcoffset() != in_zone.utcoffset():
             raise ValueError("timestamp offset disagrees with the declared time zone")
+        if through is not None and utc > through:
+            raise ValueError("observation after injected clock")
         counts[utc.isoformat()] += 1
     return counts
 
 
 def evaluate(data, fixture_path):
-    zone = ZoneInfo(data["zone"])
-    expected = instants(data["expected"], zone)
-    observed = instants(data["observed"], zone)
+    if {"schedule", "version", "tzdb", "gap", "fold", "through"}.intersection(data):
+        zone, through, times = due(data)
+    else:
+        zone, through, times = ZoneInfo(data["zone"]), None, data["expected"]
+    expected = instants(times, zone)
+    observed = instants(data["observed"], zone, through)
     if any(count > 1 for count in expected.values()):
         raise ValueError("expected instants must be unique")
     findings = []
